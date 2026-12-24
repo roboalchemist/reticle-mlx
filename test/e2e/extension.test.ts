@@ -6,6 +6,7 @@ import * as vscode from "vscode";
 const extensionId = "roboalchemist.reticle";
 const setting = "enableAutoTrigger";
 const expectedSettingIds = [
+  "reticle.allowInsecureHttp",
   "reticle.apiKey",
   "reticle.baseURL",
   "reticle.debounceMs",

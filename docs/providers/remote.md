@@ -39,14 +39,11 @@ The response must contain only a middle insertion such as `a + b` in `choices[0]
 }
 ```
 
-Reticle requires HTTPS and a non-empty key for public remote URLs. Loopback
-and private LAN endpoints (for example another computer on your home network)
-may use plain HTTP and omit the key. To use plain HTTP with a trusted remote
-host outside the private ranges, set `reticle.allowInsecureHttp` to `true`;
-traffic is unencrypted, so prefer entering the key in user settings rather than
-a repository's `.vscode/settings.json`, since workspace settings can be
-committed accidentally. Additional provider headers belong in
-`reticle.extraHeaders`.
+Reticle accepts both HTTP and HTTPS for every endpoint and the API key is
+optional. Plain HTTP traffic is unencrypted, so prefer HTTPS and enter the key
+in user settings rather than a repository's `.vscode/settings.json`, since
+workspace settings can be committed accidentally. Additional provider headers
+belong in `reticle.extraHeaders`.
 
 Run **Reticle: Test Autocomplete Endpoint**. Then open a JavaScript file containing the probe function, place the cursor after `return `, run **Reticle: Trigger Inline Completion**, confirm the clean middle appears as ghost text, and press `Tab` to accept it.
 

@@ -2,7 +2,7 @@
   "name": "reticle",
   "displayName": "Reticle",
   "description": "Local-first BYOK FIM autocomplete with multi-line ghost text for OpenAI-compatible completion endpoints.",
-  "version": "0.16.2",
+  "version": "0.16.3",
   "publisher": "roboalchemist",
   "license": "MIT",
   "private": false,
@@ -104,12 +104,7 @@
         "reticle.baseURL": {
           "type": "string",
           "default": "http://127.0.0.1:8001/v1",
-          "description": "Base URL of an OpenAI-compatible API. Reticle calls its /completions endpoint directly."
-        },
-        "reticle.allowInsecureHttp": {
-          "type": "boolean",
-          "default": false,
-          "markdownDescription": "Permit plain HTTP for endpoints outside loopback and private LAN addresses. Private network endpoints always allow HTTP. Only enable this on a trusted network: API keys and source context are sent unencrypted."
+          "description": "Base URL of an OpenAI-compatible API. Both http and https are supported. Reticle calls its /completions endpoint directly."
         },
         "reticle.model": {
           "type": "string",
@@ -119,7 +114,7 @@
         "reticle.apiKey": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Optional API key. It may be blank for loopback or private LAN servers; remote endpoints require a key.",
+          "markdownDescription": "Optional API key sent as a Bearer token.",
           "scope": "window"
         },
         "reticle.extraHeaders": {

@@ -7,7 +7,6 @@ export interface ConfigurationReader {
 export type FimFormat = "codestral" | "openai" | "qwen" | "seed" | "zeta";
 
 export interface ReticleSettings {
-  allowInsecureHttp: boolean;
   apiKey: string;
   baseURL: string;
   debounceMs: number;
@@ -112,7 +111,6 @@ function stringHeaders(value: unknown): Record<string, string> {
 
 export function readSettings(configuration: ConfigurationReader): ReticleSettings {
   return {
-    allowInsecureHttp: booleanValue(configuration, "allowInsecureHttp", false),
     apiKey: stringValue(configuration, "apiKey", ""),
     baseURL: stringValue(configuration, "baseURL", "http://127.0.0.1:8001/v1"),
     debounceMs: clampDebounceMs(numberValue(configuration, "debounceMs", 100)),
@@ -135,107 +133,16 @@ export function readSettings(configuration: ConfigurationReader): ReticleSetting
   };
 }
 
-function ipv4Parts(hostname: string): [number, number, number, number] | undefined {
-  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
-  if (!match) {
-    return undefined;
-  }
-  const parts = match.slice(1).map(Number);
-  return parts.every((part) => part <= 255)
-    ? [parts[0]!, parts[1]!, parts[2]!, parts[3]!]
-    : undefined;
-}
-
-function isPrivateIPv4(parts: [number, number, number, number]): boolean {
-  const first = parts[0];
-  const second = parts[1];
-  return (
-    first === 10 ||
-    first === 127 ||
-    (first === 100 && second >= 64 && second <= 127) ||
-    (first === 169 && second === 254) ||
-    (first === 172 && second >= 16 && second <= 31) ||
-    (first === 192 && second === 168)
-  );
-}
-
-function isPrivateIPv6(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (host === "::1") {
-    return true;
-  }
-  const mapped = /^::ffff:(.+)$/i.exec(host);
-  if (mapped) {
-    const tail = mapped[1] ?? "";
-    const dotted = ipv4Parts(tail);
-    if (dotted !== undefined) {
-      return isPrivateIPv4(dotted);
-    }
-    const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(tail);
-    if (hex) {
-      const high = Number.parseInt(hex[1] ?? "0", 16);
-      const low = Number.parseInt(hex[2] ?? "0", 16);
-      return isPrivateIPv4([high >> 8, high & 0xff, low >> 8, low & 0xff]);
-    }
-    return false;
-  }
-  const hextet = /^([0-9a-f]{1,4}):/.exec(host);
-  if (!hextet || host.includes(".")) {
-    return false;
-  }
-  const value = Number.parseInt(hextet[1] ?? "0", 16);
-  return (value >= 0xfc00 && value <= 0xfdff) || (value >= 0xfe80 && value <= 0xfebf);
-}
-
-function isLoopbackHostname(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost") || host === "[::1]") {
-    return true;
-  }
-  const parts = ipv4Parts(host);
-  return parts !== undefined && parts[0] === 127;
-}
-
 export function isLoopbackURL(value: string): boolean {
   try {
     const url = new URL(value);
-    return (
-      (url.protocol === "http:" || url.protocol === "https:") && isLoopbackHostname(url.hostname)
-    );
-  } catch {
-    return false;
-  }
-}
-
-export function isPrivateNetworkHostname(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (isLoopbackHostname(host)) {
-    return true;
-  }
-  if (
-    host.endsWith(".local") ||
-    host.endsWith(".lan") ||
-    host.endsWith(".home.arpa") ||
-    host.endsWith(".internal")
-  ) {
-    return true;
-  }
-  if (/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(host)) {
-    return true;
-  }
-  const parts = ipv4Parts(host);
-  if (parts !== undefined) {
-    return isPrivateIPv4(parts);
-  }
-  return isPrivateIPv6(host);
-}
-
-export function isPrivateNetworkURL(value: string): boolean {
-  try {
-    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase();
     return (
       (url.protocol === "http:" || url.protocol === "https:") &&
-      isPrivateNetworkHostname(url.hostname)
+      (hostname === "localhost" ||
+        hostname.endsWith(".localhost") ||
+        /^127(?:\.\d{1,3}){3}$/.test(hostname) ||
+        hostname === "[::1]")
     );
   } catch {
     return false;
@@ -262,17 +169,6 @@ export function validateSettings(settings: ReticleSettings): ReticleSettings {
   if (!settings.model) {
     throw new SettingsError(
       "Reticle: No model is configured. Set reticle.model to the FIM model ID reported by /v1/models.",
-    );
-  }
-  const privateNetwork = isPrivateNetworkURL(settings.baseURL);
-  if (!privateNetwork && !settings.apiKey) {
-    throw new SettingsError(
-      "Reticle: Remote endpoints require reticle.apiKey. Add the provider key in Settings, or use a keyless loopback or private LAN URL such as http://127.0.0.1:8001/v1 or http://192.168.1.50:8001/v1.",
-    );
-  }
-  if (!privateNetwork && endpoint.protocol !== "https:" && !settings.allowInsecureHttp) {
-    throw new SettingsError(
-      "Reticle: Remote endpoints must use https so the API key and source context are encrypted in transit. Set reticle.allowInsecureHttp to true to permit plain HTTP to a trusted remote endpoint.",
     );
   }
   if (!Number.isInteger(settings.maxLines) || settings.maxLines < 1 || settings.maxLines > 64) {

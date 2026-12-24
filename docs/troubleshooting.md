@@ -48,15 +48,14 @@ stable per-model, per-document session header.
 Reticle MLX exposes time to first token, cold latency, warm latency, total
 completion time, and throughput in its **Benchmark** tab.
 
-## A remote endpoint is rejected
+## An endpoint is rejected
 
-Reticle requires HTTPS and an API key for public remote endpoints. Loopback and
-private LAN endpoints, including `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`,
-Tailscale `100.64-127.x.x`, `.local` names, and single-label hostnames, may use
-plain HTTP without a key. For plain HTTP to another trusted host, set
-`reticle.allowInsecureHttp` to `true` and provide `reticle.apiKey`. Confirm the
-URL ends at the provider's OpenAI-compatible `/v1` base and place additional
-string-valued headers in `reticle.extraHeaders`.
+Reticle accepts both HTTP and HTTPS for any endpoint, and the API key is
+optional. Check that `reticle.baseURL` starts with `http://` or `https://`, has
+no embedded credentials, query string, or fragment, and ends at the provider's
+OpenAI-compatible `/v1` base. Place additional string-valued headers in
+`reticle.extraHeaders`. Plain HTTP is unencrypted, so prefer HTTPS on untrusted
+networks.
 
 ## Reticle MLX is starting or unhealthy
 

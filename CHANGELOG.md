@@ -2,6 +2,13 @@
 
 All notable changes to Reticle are documented here.
 
+## 0.16.3
+
+- Allow plain HTTP and optional API keys for every endpoint, regardless of
+  whether it is loopback, LAN, or remote.
+- Remove the LAN-only gating and the `reticle.allowInsecureHttp` setting; HTTP
+  and HTTPS URLs are accepted directly for any host.
+
 ## 0.16.2
 
 - Allow plain HTTP and keyless access for endpoints on the local network,

@@ -66,6 +66,7 @@ your server's LAN IP) and point Reticle at that address:
 }
 ```
 
-Private LAN endpoints allow plain HTTP without an API key. Binding llama.cpp to
-a non-loopback address exposes it to your local network; only do this on a
-trusted network or put an authenticating reverse proxy in front of it.
+Reticle accepts both HTTP and HTTPS for every endpoint and the API key is
+optional. Plain HTTP traffic is unencrypted. Binding llama.cpp to a non-loopback
+address exposes it to your local network; only do this on a trusted network or
+put an authenticating reverse proxy in front of it.

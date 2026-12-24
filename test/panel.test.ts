@@ -5,6 +5,7 @@ import { panelHtml } from "../src/ui/panelHtml.js";
 import { mergePanelSettings, PANEL_SETTING_KEYS, panelSettingsFrom } from "../src/ui/panelModel.js";
 
 const settings: ReticleSettings = {
+  allowInsecureHttp: false,
   apiKey: "",
   baseURL: "http://127.0.0.1:8001/v1",
   debounceMs: 100,

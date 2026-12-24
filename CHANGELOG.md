@@ -2,6 +2,16 @@
 
 All notable changes to Reticle are documented here.
 
+## 0.16.2
+
+- Allow plain HTTP and keyless access for endpoints on the local network,
+  including private IPv4/IPv6 ranges, link-local and CGNAT/Tailscale addresses,
+  `.local`/`.lan`/`.internal` hostnames, and single-label LAN hostnames.
+- Add the opt-in `reticle.allowInsecureHttp` setting for trusted remote
+  endpoints outside the local network, which still require an API key.
+- Document LAN serving for llama.cpp and clarify endpoint security rules in the
+  configuration, provider, and troubleshooting guides.
+
 ## 0.16.1
 
 - Name the selected model while its service is starting and replace the

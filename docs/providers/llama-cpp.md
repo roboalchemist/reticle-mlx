@@ -52,3 +52,20 @@ Proceed only if `choices[0].text` is a bare insertion such as `a + b`. Then repe
 The archive's fastest GPU-gateway result used Qwen3-Coder-30B-A3B with **bare PSM**, not its official ChatML wrapper. That deployment was runtime-specific; do not assume any Qwen3-Coder GGUF works until the exact probe passes.
 
 After both probes pass, run **Reticle: Test Autocomplete Endpoint**. Open a JavaScript file containing the probe function, place the cursor after `return `, run **Reticle: Trigger Inline Completion**, confirm the clean middle appears as ghost text, and press `Tab` to accept it.
+
+## Serving llama.cpp to another computer on the LAN
+
+To reach a llama.cpp server from another development computer on the same local
+network, bind the server to a LAN interface (for example `--host 0.0.0.0` or
+your server's LAN IP) and point Reticle at that address:
+
+```jsonc
+{
+  "reticle.baseURL": "http://192.168.1.50:8080/v1",
+  "reticle.model": "qwen2.5-coder-1.5b-base",
+}
+```
+
+Private LAN endpoints allow plain HTTP without an API key. Binding llama.cpp to
+a non-loopback address exposes it to your local network; only do this on a
+trusted network or put an authenticating reverse proxy in front of it.

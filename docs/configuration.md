@@ -28,8 +28,9 @@ the complete configuration surface.
 | Setting                     |                    Default | Purpose                                                                                                                   |
 | --------------------------- | -------------------------: | ------------------------------------------------------------------------------------------------------------------------- |
 | `reticle.baseURL`           | `http://127.0.0.1:8001/v1` | OpenAI-compatible base URL. Reticle appends `/completions`.                                                               |
+| `reticle.allowInsecureHttp` |                    `false` | Permit plain HTTP for trusted remote endpoints outside loopback and private LAN networks.                                 |
 | `reticle.model`             |                      empty | Exact request model ID. Reticle MLX normally uses `default_model`; its MLX-LM endpoint also accepts downloaded model IDs. |
-| `reticle.apiKey`            |                      empty | Optional on loopback; required for remote endpoints.                                                                      |
+| `reticle.apiKey`            |                      empty | Optional on loopback and private LAN endpoints; required for remote endpoints.                                            |
 | `reticle.extraHeaders`      |                       `{}` | Additional string-valued request headers.                                                                                 |
 | `reticle.fimFormat`         |                   `openai` | FIM serialization: `openai`, `qwen`, `seed`, `zeta`, or `codestral`.                                                      |
 | `reticle.maxLines`          |                        `8` | Maximum lines displayed in one inline completion (1–64).                                                                  |
@@ -90,8 +91,25 @@ Zeta and Qwen use `qwen`; Codestral uses `codestral`.
 }
 ```
 
-Reticle rejects non-loopback HTTP endpoints. Remote endpoints must use HTTPS
-and an API key.
+Remote public endpoints must use HTTPS and an API key. Loopback and private
+LAN endpoints may use plain HTTP without a key, so a server on another computer
+on your local network works with settings such as:
+
+```jsonc
+{
+  "reticle.baseURL": "http://192.168.1.50:8080/v1",
+  "reticle.model": "qwen2.5-coder-1.5b-base",
+  "reticle.fimFormat": "openai",
+}
+```
+
+Private LAN addresses include RFC 1918 IPv4 ranges (`10.0.0.0/8`,
+`172.16.0.0/12`, `192.168.0.0/16`), link-local (`169.254.0.0/16`,
+`fe80::/10`), CGNAT/Tailscale (`100.64.0.0/10`), IPv6 unique-local
+(`fc00::/7`), `localhost`, `.local`, `.lan`, `.home.arpa`, `.internal`, and
+single-label hostnames. For a plain HTTP endpoint outside those ranges, set
+`reticle.allowInsecureHttp` to `true` and provide a key; traffic is unencrypted,
+so use this only on a trusted network.
 
 ### Custom headers
 
@@ -130,8 +148,10 @@ option.
 
 ## Security behavior
 
-- Remote endpoints require HTTPS and an API key.
-- Loopback endpoints may omit the key.
+- Public remote endpoints require HTTPS and an API key.
+- Loopback and private LAN endpoints may use HTTP and omit the key.
+- `reticle.allowInsecureHttp` opts into plain HTTP for other trusted remote
+  endpoints, which still require a key.
 - API keys and extra headers are sent only to the configured endpoint.
 - HTTP error bodies are not logged because a provider can reflect credentials
   or request content.

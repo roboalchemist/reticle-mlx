@@ -210,7 +210,7 @@ export function panelHtml(cspSource: string, nonce: string, logoUri: string): st
       }
       byId("model-options").replaceChildren(fragment);
       const reportedCount = Array.isArray(modelIds) ? modelIds.length : 0;
-      const localEndpoint = /^https?:\\/\\/(127(?:\\.\\d+){3}|localhost|\\[::1\\])(?::|\\/|$)/i.test(baseURL);
+      const localEndpoint = /^https?:\\/\\/(?:127(?:\\.\\d+){3}|10(?:\\.\\d+){3}|192\\.168(?:\\.\\d+){2}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d+){2}|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])(?:\\.\\d+){2}|169\\.254(?:\\.\\d+){2}|localhost|\\[::1\\]|\\[(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):[^\\]]*\\]|[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:local|lan|internal)|[a-z0-9-]+)(?::|\\/|$)/i.test(baseURL);
       byId("model-help").textContent = reportedCount > 0
         ? reportedCount + (localEndpoint ? " downloaded models reported by the local endpoint. " : " models reported by the endpoint. ") + "Select one or enter another ID; FIM format must match."
         : "No model list reported. Enter a model ID manually; FIM format must match.";

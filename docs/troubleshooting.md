@@ -50,10 +50,13 @@ completion time, and throughput in its **Benchmark** tab.
 
 ## A remote endpoint is rejected
 
-Reticle requires HTTPS and an API key for non-loopback endpoints. It
-intentionally rejects insecure remote HTTP. Confirm the URL ends at the
-provider's OpenAI-compatible `/v1` base and place additional string-valued
-headers in `reticle.extraHeaders`.
+Reticle requires HTTPS and an API key for public remote endpoints. Loopback and
+private LAN endpoints, including `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`,
+Tailscale `100.64-127.x.x`, `.local` names, and single-label hostnames, may use
+plain HTTP without a key. For plain HTTP to another trusted host, set
+`reticle.allowInsecureHttp` to `true` and provide `reticle.apiKey`. Confirm the
+URL ends at the provider's OpenAI-compatible `/v1` base and place additional
+string-valued headers in `reticle.extraHeaders`.
 
 ## Reticle MLX is starting or unhealthy
 

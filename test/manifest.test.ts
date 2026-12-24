@@ -87,6 +87,7 @@ describe("extension manifest", () => {
   it("keeps the complete typed Reticle settings surface", () => {
     expect(Object.keys(manifest.contributes.configuration.properties).sort()).toEqual(
       [
+        "allowInsecureHttp",
         "apiKey",
         "baseURL",
         "debounceMs",

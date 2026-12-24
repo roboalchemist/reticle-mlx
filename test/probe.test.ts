@@ -9,6 +9,7 @@ import {
 import type { ReticleSettings } from "../src/config/settings.js";
 
 const settings: ReticleSettings = {
+  allowInsecureHttp: false,
   apiKey: "",
   baseURL: "http://127.0.0.1:8001/v1",
   debounceMs: 100,

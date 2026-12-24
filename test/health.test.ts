@@ -4,6 +4,7 @@ import { checkEndpointHealth, modelIdsFromResponse, modelsUrl } from "../src/con
 import type { ReticleSettings } from "../src/config/settings.js";
 
 const settings: ReticleSettings = {
+  allowInsecureHttp: false,
   apiKey: "secret",
   baseURL: "https://models.example.com/v1",
   debounceMs: 100,

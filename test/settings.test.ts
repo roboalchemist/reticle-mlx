@@ -4,6 +4,7 @@ import {
   SettingsError,
   isLoopbackURL,
   isLanguageEnabled,
+  isPrivateNetworkURL,
   readSettings,
   validateSettings,
 } from "../src/config/settings.js";
@@ -67,6 +68,46 @@ describe("Reticle settings", () => {
     expect(() =>
       validateSettings({ ...remote, baseURL: "http://inference.example/v1", apiKey: "secret" }),
     ).toThrow("Remote endpoints must use https");
+  });
+
+  it("allows keyless http endpoints on the local network", () => {
+    const local = readSettings(configuration({ model: "fim" }));
+    for (const baseURL of [
+      "http://192.168.1.50:8080/v1",
+      "http://10.0.0.5:8001/v1",
+      "http://172.16.4.9:8001/v1",
+      "http://172.31.255.254:8001/v1",
+      "http://169.254.10.2:8001/v1",
+      "http://100.64.0.10:8001/v1",
+      "http://100.100.20.3:8001/v1",
+      "http://gaming-server:8001/v1",
+      "http://gaming-server.local:8001/v1",
+      "http://llama.lan:8001/v1",
+      "http://llama.internal:8001/v1",
+      "http://[fd00::1]:8001/v1",
+      "http://[fe80::1]:8001/v1",
+      "http://[::ffff:192.168.1.5]:8001/v1",
+    ]) {
+      expect(validateSettings({ ...local, baseURL }).baseURL).toBe(baseURL);
+    }
+    expect(isPrivateNetworkURL("http://172.32.0.1:8001/v1")).toBe(false);
+    expect(isPrivateNetworkURL("http://inference.example/v1")).toBe(false);
+  });
+
+  it("allows opting into insecure remote http with a key", () => {
+    const local = readSettings(configuration({ model: "fim" }));
+    expect(local.allowInsecureHttp).toBe(false);
+    const remoteHttp = { ...local, baseURL: "http://inference.example/v1", apiKey: "secret" };
+    expect(() => validateSettings(remoteHttp)).toThrow("Remote endpoints must use https");
+    expect(validateSettings({ ...remoteHttp, allowInsecureHttp: true }).allowInsecureHttp).toBe(
+      true,
+    );
+    expect(() => validateSettings({ ...remoteHttp, apiKey: "", allowInsecureHttp: true })).toThrow(
+      "Remote endpoints require reticle.apiKey",
+    );
+    expect(
+      readSettings(configuration({ model: "fim", allowInsecureHttp: true })).allowInsecureHttp,
+    ).toBe(true);
   });
 
   it("reports actionable invalid model, URL, numeric, and header settings", () => {
